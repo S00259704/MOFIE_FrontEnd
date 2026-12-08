@@ -1,0 +1,10 @@
+<main class="container">
+  <h1>Hello, MOFIE!</h1>
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else {
+    <p>API says: <strong>{{ message() }}</strong></p>
+  }
+</main>
+
+<router-outlet />

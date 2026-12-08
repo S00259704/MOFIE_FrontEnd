@@ -1,0 +1,29 @@
+{
+  "folders": [
+    { "name": "MOFIE_FrontEnd", "path": "." },
+    { "name": "MOFIE_BackEnd", "path": "../MOFIE_BackEnd" }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/.angular": true
+    }
+  },
+  "extensions": {
+    "recommendations": ["angular.ng-template", "humao.rest-client"]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [],
+    "compounds": [
+      {
+        "name": "Full stack (Express + Angular)",
+        "configurations": [
+          { "name": "Debug Express", "folder": "MOFIE_BackEnd" },
+          { "name": "ng serve", "folder": "MOFIE_FrontEnd" }
+        ],
+        "stopAll": true
+      }
+    ]
+  }
+}
