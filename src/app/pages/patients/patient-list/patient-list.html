@@ -1,0 +1,44 @@
+<h1>Patients</h1>
+<p><a routerLink="/patients/new">Add patient</a></p>
+
+<form (ngSubmit)="load()">
+  <label>
+    Search
+    <input name="search" [(ngModel)]="search" placeholder="Name, email or phone" />
+  </label>
+  <button type="submit">Search</button>
+  <button type="button" (click)="clear()">Clear</button>
+</form>
+
+@if (error()) {
+  <p>{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p>Loading…</p>
+} @else {
+  <p>Showing {{ patients().length }} of {{ total() }} patient(s)</p>
+
+  @if (patients().length) {
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Date of birth</th>
+          <th>Phone</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of patients(); track p._id) {
+          <tr>
+            <td><a [routerLink]="['/patients', p._id]">{{ p.lastName }}, {{ p.firstName }}</a></td>
+            <td>{{ p.dateOfBirth | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+            <td>{{ p.phone }}</td>
+            <td>{{ p.email }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}

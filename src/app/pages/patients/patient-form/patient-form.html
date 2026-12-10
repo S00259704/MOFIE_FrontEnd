@@ -1,0 +1,71 @@
+<h1>{{ id ? 'Edit patient' : 'Add patient' }}</h1>
+
+@if (loading()) {
+  <p>Loading…</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <fieldset>
+    <legend>Personal details</legend>
+    <p>
+      <label>First name* <input formControlName="firstName" /></label>
+      @if (invalid('firstName')) { Required }
+    </p>
+    <p>
+      <label>Last name* <input formControlName="lastName" /></label>
+      @if (invalid('lastName')) { Required }
+    </p>
+    <p>
+      <label>Date of birth* <input type="date" formControlName="dateOfBirth" /></label>
+      @if (invalid('dateOfBirth')) { Required }
+    </p>
+    <p>
+      <label>
+        Gender
+        <select formControlName="gender">
+          <option value="">-</option>
+          @for (g of genders; track g) {
+            <option [value]="g">{{ g }}</option>
+          }
+        </select>
+      </label>
+    </p>
+    <p>
+      <label>Phone* <input formControlName="phone" /></label>
+      @if (invalid('phone')) { Required }
+    </p>
+    <p>
+      <label>Email <input type="email" formControlName="email" /></label>
+      @if (invalid('email')) { Not a valid email address }
+    </p>
+  </fieldset>
+
+  <fieldset formGroupName="address">
+    <legend>Address</legend>
+    <p><label>Line 1 <input formControlName="line1" /></label></p>
+    <p><label>Line 2 <input formControlName="line2" /></label></p>
+    <p><label>Town <input formControlName="town" /></label></p>
+    <p><label>County <input formControlName="county" /></label></p>
+    <p><label>Eircode <input formControlName="eircode" /></label></p>
+  </fieldset>
+
+  <fieldset formGroupName="emergencyContact">
+    <legend>Emergency contact</legend>
+    <p><label>Name <input formControlName="name" /></label></p>
+    <p><label>Phone <input formControlName="phone" /></label></p>
+    <p><label>Relationship <input formControlName="relationship" /></label></p>
+  </fieldset>
+
+  @if (id) {
+    <p><label><input type="checkbox" formControlName="active" /> Active</label></p>
+  }
+
+  @if (error()) {
+    <p>{{ error() }}</p>
+  }
+
+  <p>
+    <button type="submit" [disabled]="saving() || loading()">Save</button>
+    <a [routerLink]="id ? ['/patients', id] : ['/patients']">Cancel</a>
+  </p>
+</form>

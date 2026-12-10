@@ -1,0 +1,75 @@
+<h1>Appointments</h1>
+<p><a routerLink="/appointments/book">Book appointment</a></p>
+
+<p>
+  <button type="button" (click)="shiftDay(-1)">Previous day</button>
+  <input type="date" [ngModel]="date" (ngModelChange)="date = $event; changed()" />
+  <button type="button" (click)="shiftDay(1)">Next day</button>
+  <button type="button" (click)="date = today; changed()">Today</button>
+</p>
+<p>
+  <label>
+    Doctor
+    <select [ngModel]="doctorId" (ngModelChange)="doctorId = $event; changed()">
+      <option value="">All doctors</option>
+      @for (d of doctors(); track d._id) {
+        <option [value]="d._id">{{ doctorName(d) }}</option>
+      }
+    </select>
+  </label>
+</p>
+
+<h2>{{ date | date: 'EEEE dd/MM/yyyy' }}</h2>
+
+@if (error()) {
+  <p>{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p>Loading…</p>
+} @else if (!appointments().length) {
+  <p>No appointments on this day.</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Patient</th>
+        <th>Doctor</th>
+        <th>Type</th>
+        <th>Reason</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (a of appointments(); track a._id) {
+        <tr>
+          <td>{{ a.start | date: 'HH:mm' }} - {{ a.end | date: 'HH:mm' }}</td>
+          <td><a [routerLink]="['/patients', a.patient._id]">{{ personName(a.patient) }}</a></td>
+          <td>{{ doctorName(a.doctor) }}</td>
+          <td>{{ a.type }}</td>
+          <td>{{ a.reason }}</td>
+          <td>
+            {{ a.status }}
+            @if (a.status === 'cancelled' && a.cancellationReason) {
+              ({{ a.cancellationReason }})
+            }
+          </td>
+          <td>
+            @if (a.status === 'booked') {
+              <button type="button" (click)="setStatus(a, 'checked-in')">Check in</button>
+              <button type="button" (click)="setStatus(a, 'no-show')">No-show</button>
+            }
+            @if (a.status === 'checked-in') {
+              <button type="button" (click)="setStatus(a, 'completed')">Complete</button>
+            }
+            @if (a.status === 'booked' || a.status === 'checked-in') {
+              <button type="button" (click)="cancel(a)">Cancel</button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

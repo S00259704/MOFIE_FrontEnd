@@ -1,0 +1,109 @@
+<h1>Book appointment</h1>
+
+@if (booked(); as b) {
+  <h2>Appointment booked</h2>
+  <p>
+    {{ personName(b.patient) }} with {{ doctorName(b.doctor) }}<br />
+    {{ b.start | date: 'EEEE dd/MM/yyyy' }} at {{ b.start | date: 'HH:mm' }}
+    ({{ b.type }})
+  </p>
+  <p>
+    <a [routerLink]="['/patients', b.patient._id]">View patient</a> |
+    <a routerLink="/appointments" [queryParams]="{ date: date }">View appointments for that day</a> |
+    <button type="button" (click)="bookAnother()">Book another</button>
+  </p>
+} @else {
+  <h2>1. Patient</h2>
+  @if (patient(); as p) {
+    <p>
+      {{ personName(p) }}, born {{ p.dateOfBirth | date: 'dd/MM/yyyy' : 'UTC' }}
+      <button type="button" (click)="changePatient()">Change</button>
+    </p>
+  } @else {
+    <form (ngSubmit)="searchPatients()">
+      <input name="patientSearch" [(ngModel)]="patientSearch" placeholder="Name, email or phone" />
+      <button type="submit">Search</button>
+    </form>
+    @if (searched()) {
+      @if (patientResults().length) {
+        <ul>
+          @for (p of patientResults(); track p._id) {
+            <li>
+              {{ personName(p) }}, born {{ p.dateOfBirth | date: 'dd/MM/yyyy' : 'UTC' }}, {{ p.phone }}
+              <button type="button" (click)="selectPatient(p)">Select</button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>No patients found. <a routerLink="/patients/new">Add a new patient</a></p>
+      }
+    }
+  }
+
+  <h2>2. Doctor and date</h2>
+  <p>
+    <label>
+      Doctor
+      <select [ngModel]="doctorId" (ngModelChange)="doctorId = $event; loadSlots()">
+        <option value="">Choose a doctor</option>
+        @for (d of doctors(); track d._id) {
+          <option [value]="d._id">{{ doctorName(d) }} ({{ d.specialty }})</option>
+        }
+      </select>
+    </label>
+  </p>
+  <p>
+    <label>
+      Date
+      <input type="date" [min]="today" [ngModel]="date" (ngModelChange)="date = $event; loadSlots()" />
+    </label>
+  </p>
+
+  <h2>3. Time</h2>
+  @if (!doctorId || !date) {
+    <p>Choose a doctor and a date to see free times.</p>
+  } @else if (slotsLoading()) {
+    <p>Loading free times…</p>
+  } @else if (!slots().length) {
+    <p>No free times on this day.</p>
+  } @else {
+    <p>
+      @for (s of slots(); track s.start) {
+        <button type="button" (click)="selectedSlot.set(s)" [disabled]="selectedSlot() === s">
+          {{ s.start | date: 'HH:mm' }}
+        </button>
+      }
+    </p>
+    <p>
+      Selected time:
+      @if (selectedSlot(); as s) {
+        {{ s.start | date: 'HH:mm' }} - {{ s.end | date: 'HH:mm' }}
+      } @else {
+        none
+      }
+    </p>
+  }
+
+  <h2>4. Details</h2>
+  <p>
+    <label>
+      Type
+      <select [(ngModel)]="type">
+        @for (t of types; track t) {
+          <option [value]="t">{{ t }}</option>
+        }
+      </select>
+    </label>
+  </p>
+  <p>
+    <label>Reason <input [(ngModel)]="reason" maxlength="500" placeholder="Optional" /></label>
+  </p>
+
+  @if (error()) {
+    <p>{{ error() }}</p>
+  }
+
+  <p>
+    <button type="button" (click)="book()" [disabled]="!canBook() || saving()">Book appointment</button>
+  </p>
+}

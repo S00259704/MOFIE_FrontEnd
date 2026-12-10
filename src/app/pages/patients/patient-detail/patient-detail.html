@@ -1,0 +1,63 @@
+<p><a routerLink="/patients">Back to patients</a></p>
+
+@if (error()) {
+  <p>{{ error() }}</p>
+}
+
+@if (patient(); as p) {
+  <h1>{{ p.firstName }} {{ p.lastName }}</h1>
+  <p>
+    <a [routerLink]="['/patients', p._id, 'edit']">Edit details</a> |
+    <a routerLink="/appointments/book" [queryParams]="{ patient: p._id }">Book appointment</a>
+  </p>
+
+  <h2>Details</h2>
+  <p>
+    Date of birth: {{ p.dateOfBirth | date: 'dd/MM/yyyy' : 'UTC' }}<br />
+    Gender: {{ p.gender || '-' }}<br />
+    Phone: {{ p.phone }}<br />
+    Email: {{ p.email || '-' }}<br />
+    Address: {{ address(p) || '-' }}<br />
+    Emergency contact:
+    @if (p.emergencyContact?.name) {
+      {{ p.emergencyContact?.name }} ({{ p.emergencyContact?.relationship || 'relationship not given' }}),
+      {{ p.emergencyContact?.phone }}
+    } @else {
+      -
+    }
+    <br />
+    Status: {{ p.active ? 'Active' : 'Inactive' }}
+  </p>
+
+  <h2>Appointments</h2>
+  @if (appointments().length) {
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Doctor</th>
+          <th>Type</th>
+          <th>Reason</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of appointments(); track a._id) {
+          <tr>
+            <td>{{ a.start | date: 'EEE dd/MM/yyyy' }}</td>
+            <td>{{ a.start | date: 'HH:mm' }} - {{ a.end | date: 'HH:mm' }}</td>
+            <td>{{ doctorName(a.doctor) }}</td>
+            <td>{{ a.type }}</td>
+            <td>{{ a.reason }}</td>
+            <td>{{ a.status }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>No appointments yet.</p>
+  }
+} @else if (!error()) {
+  <p>Loading…</p>
+}

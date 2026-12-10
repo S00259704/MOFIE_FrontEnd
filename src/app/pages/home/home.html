@@ -1,0 +1,14 @@
+<h1>MOFIE</h1>
+<p>Spike application for managing patients and booking appointments.</p>
+
+<h2>System status</h2>
+@if (error()) {
+  <p>{{ error() }}</p>
+} @else if (health()) {
+  <p>
+    API: {{ health()!.status }}<br />
+    Database: {{ health()!.database }}
+  </p>
+} @else {
+  <p>Checking…</p>
+}
